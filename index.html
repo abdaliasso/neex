@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد فيديوهات ريلز من</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .description {
+            margin-bottom: 30px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin-right: auto;
+            margin-left: auto;
+        }
+
+        .search-box {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        #topicInput {
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 450px;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        #topicInput:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+            outline: none;
+        }
+
+        #searchBtn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #searchBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        #searchBtn:active {
+            transform: translateY(0);
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .video-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .video-container {
+            width: 100%;
+            height: 500px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            position: relative;
+        }
+
+        .video-container video {
+            height: 100%;
+            width: auto;
+            max-width: 100%;
+            object-fit: cover;
+        }
+
+        .video-info {
+            padding: 20px;
+            text-align: right;
+        }
+
+        .video-info h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+
+        .video-info p {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .video-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .video-link:hover {
+            color: #2980b9;
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #loading {
+            margin: 50px 0;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1.5s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #error {
+            color: #e74c3c;
+            font-weight: bold;
+            padding: 20px;
+            background-color: #fde8e8;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-right: 5px solid #e74c3c;
+        }
+
+        .no-results {
+            color: #7f8c8d;
+            font-size: 1.3rem;
+            padding: 40px;
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        footer {
+            margin-top: 60px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 1rem;
+            border-top: 1px solid #ddd;
+        }
+
+        .featured-topics {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .topic-btn {
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .topic-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .videos-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .video-container {
+                height: 400px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .description {
+                font-size: 1rem;
+            }
+            
+            #topicInput, #searchBtn {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-film"></i> مولد فيديوهات ريلز</h1>
+            <p class="description">
+                أدخل موضوعاً وسنعرض لك فيديوهات عالية الجودة من  بمقاسات مناسبة للريلز (1080×1920)
+            </p>
+            
+            <div class="search-box">
+                <input type="text" id="topicInput" placeholder="مثال: طبيعة، رياضة، مدن..." aria-label="موضوع الفيديو">
+                <button id="searchBtn">
+                    <i class="fas fa-search"></i>
+                    <span>ابحث عن فيديوهات</span>
+                </button>
+            </div>
+
+            <div class="featured-topics">
+                <span>مواضيع مقترحة:</span>
+                <button class="topic-btn" data-topic="طبيعة">طبيعة</button>
+                <button class="topic-btn" data-topic="رياضة">رياضة</button>
+                <button class="topic-btn" data-topic="مدن">مدن</button>
+                <button class="topic-btn" data-topic="حيوانات">حيوانات</button>
+                <button class="topic-btn" data-topic="أطعمة">أطعمة</button>
+            </div>
+        </header>
+        
+        <div id="loading" class="hidden">
+            <div class="loader"></div>
+            <p>جاري البحث عن فيديوهات مناسبة...</p>
+        </div>
+        
+        <div id="error" class="hidden">
+            <p>حدث خطأ أثناء جلب الفيديوهات. يرجى المحاولة مرة أخرى.</p>
+        </div>
+        
+        <div id="results" class="videos-grid">
+            <!-- سيتم إضافة الفيديوهات هنا عبر JavaScript -->
+        </div>
+        
+        <footer>
+            <p> تم التطوير خصيصاً لمحتوى الريلز</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchBtn = document.getElementById('searchBtn');
+            const topicInput = document.getElementById('topicInput');
+            const resultsDiv = document.getElementById('results');
+            const loadingDiv = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            const topicButtons = document.querySelectorAll('.topic-btn');
+            
+            // المفتاح الخاص من Pexels
+            const apiKey = 'x93eEmAGK5t0OOxB7lKsma2sBwaBANyTcB9S0m1vDOgVFKF5aRtEslsw';
+            
+            // إضافة أحداث النقر للأزرار المقترحة
+            topicButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    topicInput.value = this.getAttribute('data-topic');
+                    searchVideos();
+                });
+            });
+            
+            searchBtn.addEventListener('click', searchVideos);
+            topicInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchVideos();
+                }
+            });
+            
+            async function searchVideos() {
+                const topic = topicInput.value.trim();
+                
+                if (!topic) {
+                    showError('الرجاء إدخال موضوع للبحث');
+                    return;
+                }
+                
+                loadingDiv.classList.remove('hidden');
+                resultsDiv.innerHTML = '';
+                errorDiv.classList.add('hidden');
+                
+                try {
+                    const videos = await fetchPexelsVideos(topic);
+                    const reelsVideos = filterReelsVideos(videos);
+                    displayVideos(reelsVideos);
+                } catch (error) {
+                    console.error('Error:', error);
+                    showError('حدث خطأ أثناء جلب الفيديوهات. يرجى التأكد من اتصال الإنترنت والمحاولة مرة أخرى.');
+                } finally {
+                    loadingDiv.classList.add('hidden');
+                }
+            }
+            
+            async function fetchPexelsVideos(query) {
+                const url = `https://api.pexels.com/videos/search?query=${encodeURIComponent(query)}&per_page=15&size=small&orientation=portrait`;
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': apiKey
+                    }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error('مفتاح API غير صالح أو منتهي الصلاحية');
+                    } else if (response.status === 429) {
+                        throw new Error('تم تجاوز الحد المسموح لطلبات API');
+                    } else {
+                        throw new Error('فشل في جلب الفيديوهات من الخادم');
+                    }
+                }
+                
+                const data = await response.json();
+                return data.videos;
+            }
+            
+            function filterReelsVideos(videos) {
+                if (!videos) return [];
+                
+                return videos.filter(video => {
+                    return video.video_files.some(file => {
+                        return (file.width === 1080 && file.height === 1920) || 
+                               (file.width === 1920 && file.height === 1080 && file.quality === 'hd');
+                    });
+                });
+            }
+            
+            function displayVideos(videos) {
+                if (!videos || videos.length === 0) {
+                    resultsDiv.innerHTML = '<div class="no-results">لم يتم العثور على فيديوهات لهذا الموضوع بمقاسات مناسبة للريلز (1080×1920). جرب استخدام كلمات بحث مختلفة.</div>';
+                    return;
+                }
+                
+                videos.forEach(video => {
+                    const videoCard = document.createElement('div');
+                    videoCard.className = 'video-card';
+                    
+                    // البحث عن أفضل ملف فيديو للريلز
+                    const reelFile = video.video_files.find(file => 
+                        file.width === 1080 && file.height === 1920
+                    ) || video.video_files.find(file => 
+                        file.width === 1920 && file.height === 1080 && file.quality === 'hd'
+                    );
+                    
+                    videoCard.innerHTML = `
+                        <div class="video-container">
+                            <video controls muted playsinline>
+                                <source src="${reelFile.link}" type="video/mp4">
+                                متصفحك لا يدعم تشغيل الفيديو.
+                            </video>
+                        </div>
+                        <div class="video-info">
+                            <h3>${video.user.name}</h3>
+                            <p><i class="fas fa-expand-arrows-alt"></i> مقاس الفيديو: ${reelFile.width}×${reelFile.height}</p>
+                            <p><i class="fas fa-clock"></i> مدة الفيديو: ${Math.round(video.duration)} ثانية</p>
+                            <a href="${video.url}" target="_blank" class="video-link"><i class="fas fa-external-link-alt"></i> </a>
+                        </div>
+                    `;
+                    
+                    resultsDiv.appendChild(videoCard);
+                });
+            }
+            
+            function showError(message) {
+                errorDiv.innerHTML = `<p>${message}</p>`;
+                errorDiv.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
